@@ -75,3 +75,26 @@ These rules come from the video. The robot checks them once each candle closes:
 **Suggested start:** EURUSD or GBPUSD on the **15-minute** chart, with `UseHours = true` so it trades only in the busy London/New York hours.
 
 **Not in the robot:** the video also shows a double-bottom fade, a failed-breakout trade and an "ABC scalp". Those depend on the trader's judgement while watching the chart, so they aren't coded.
+
+---
+
+# Robot 3: Gold Sweep Scalper (from the gold YouTube video)
+
+File: `MQL5/Experts/GoldSweepScalper.mq5`. Attach it to an **XAUUSD M5** chart.
+
+These are the video's 5 steps as the robot follows them:
+
+1. **Trend:** the 1-hour and 15-minute charts must agree. Trend = the direction of the last "break of structure", meaning a candle closing beyond the last swing high or low.
+2. **Location:** it buys only in the lower half ("discount") of the 1-hour swing range and sells only in the upper half ("premium"). This stands in for the hand-drawn demand and supply zones.
+3. **Patience:** it does nothing until price is in that area.
+4. **Liquidity sweep:** a candle wicks below a recent swing low and closes back above it (or the reverse for sells). The entry depends on `EntryModel`:
+   - **Aggressive:** enter right away.
+   - **Confirm (default):** wait for one candle in the trade direction. This is what the presenter does himself.
+   - **Shift:** wait for price to close beyond the last internal swing (a "market structure shift").
+5. **Exit:** the stop goes just beyond the sweep candle. The target is the nearest 15-minute swing high or low. The trade is skipped if the reward is less than 1× the risk.
+
+**Guardrails:** 0.5% risk per trade, at most 3 trades a day, and it stops for the day after a 2% loss.
+
+**Gold point values:** 100 points = $1 of gold price. Gold spreads are larger than on forex pairs, so `MaxSpreadPoints` defaults to 50.
+
+**Warning:** in the video, the presenter removes his stop loss on one trade. The robot **never** does that.
