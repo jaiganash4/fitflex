@@ -1,0 +1,51 @@
+# Forex Algo: London Session Breakout (MetaTrader 5)
+
+An Expert Advisor (EA) for MetaTrader 5 that trades the breakout of the Asian-session range at the London open.
+
+## Strategy
+
+1. **Range:** It records the high and low between `RangeStartHour` and `RangeEndHour`, using M5 bars.
+2. **Entry:** At `RangeEndHour` it places a **Buy Stop** at the range high + `BufferPoints` and a **Sell Stop** at the range low − `BufferPoints`.
+3. **OCO:** When one order fills, it deletes the other.
+4. **Stop loss:** The stop goes on the opposite side of the range (default) or at the range midpoint (`StopMode`).
+5. **Take profit:** `RewardRisk` × the stop distance.
+6. **Break-even:** After price moves `BreakEvenAtR` × the risk in your favour, the stop moves to the entry price.
+7. **Position size:** Each trade risks `RiskPercent` of the account balance.
+8. **Time exits:** It deletes unfilled orders at `CancelHour` and closes open trades at `CloseHour`.
+9. **Filters:** It skips the day if the range is smaller than `MinRangePoints` or larger than `MaxRangePoints`, or if the spread is above `MaxSpreadPoints`. You can also turn individual weekdays off.
+
+It places at most one setup per symbol per day.
+
+## Install
+
+1. In MT5, go to **File → Open Data Folder**.
+2. Copy `MQL5/Experts/LondonBreakout.mq5` into the `MQL5/Experts/` folder there.
+3. Open the file in MetaEditor (F4) and compile it (F7).
+4. Attach it to a chart (for example EURUSD or GBPUSD) and turn on **Algo Trading**.
+
+## ⚠️ Set the hours for your broker's server time
+
+All hours are in **broker server time**, not your local time and not GMT. Many brokers run their servers on GMT+2 in winter and GMT+3 in summer. With those brokers:
+
+| Event | GMT | Server time (GMT+2) |
+|---|---|---|
+| Asian range start | 00:00 | 2 |
+| London open | 07:00 | 9 |
+| Cancel pendings | 10:00 | 12 |
+| Close trades | 18:00 | 20 |
+
+The defaults (`0 / 7 / 12 / 20`) assume a server running on GMT. For a GMT+2 server, use `2 / 9 / 12 / 20`. Check your server time in Market Watch, then shift all four hours.
+
+## Point values
+
+The inputs are in **points**. On a 5-digit broker, 10 points equal 1 pip. So `BufferPoints = 20` is 2 pips and `MinRangePoints = 150` is 15 pips. On JPY pairs and gold, adjust the min/max range filters.
+
+## Backtesting
+
+1. Open **View → Strategy Tester**.
+2. Choose Expert `LondonBreakout`, a symbol such as GBPUSD, and the **"Every tick based on real ticks"** model.
+3. Test over at least 2–3 years. Then optimize `BufferPoints`, `RewardRisk`, `StopMode` and the range filters, and check the results on a separate out-of-sample period.
+
+## Risk warning
+
+This is example code. It has not been tested against live market conditions. Run it on a **demo account** first. Past backtest results do not guarantee future profit, and leveraged forex trading can lose more than you deposit.
