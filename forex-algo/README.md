@@ -49,3 +49,29 @@ The inputs are in **points**. On a 5-digit broker, 10 points equal 1 pip. So `Bu
 ## Risk warning
 
 This is example code. It has not been tested against live market conditions. Run it on a **demo account** first. Past backtest results do not guarantee future profit, and leveraged forex trading can lose more than you deposit.
+
+---
+
+# Robot 2: Range Breakout (from the YouTube video)
+
+File: `MQL5/Experts/RangeBreakout.mq5`. Install it the same way as the London robot.
+
+These rules come from the video. The robot checks them once each candle closes:
+
+1. **Find a range.** It looks at the last `RangeBars` candles (default 20). If they stay in a tight sideways box, that box is the range.
+2. **Wait for a break.** A candle has to **close** fully above or below the range. A wick poking out is not enough.
+3. **Skip bad breaks:**
+   - **Choppy candle:** the candle has big wicks and a small body.
+   - **Sprinting break:** price raced across the whole range in only a few candles. The video says these fail more often.
+4. **Entry (`EntryMode`):**
+   - **Trade 1, Range Break:** enter as soon as the candle closes outside the range. Stop = the other side of the range.
+   - **Trade 2, Second Chance:** wait for price to come back and touch the range edge (the retest), then enter on the first candle that closes away from it. Stop = just beyond the retest. The stop is smaller, so the reward is bigger for the same risk.
+5. **Exit (`ExitMode`):**
+   - **Target 2x (default):** take profit at 2 × the height of the range.
+   - **9 EMA trail:** no fixed target. It exits when a candle closes on the wrong side of the 9 EMA.
+   - **Both:** whichever comes first.
+6. **Risk:** each trade risks `RiskPercent` (default 1%) of the balance.
+
+**Suggested start:** EURUSD or GBPUSD on the **15-minute** chart, with `UseHours = true` so it trades only in the busy London/New York hours.
+
+**Not in the robot:** the video also shows a double-bottom fade, a failed-breakout trade and an "ABC scalp". Those depend on the trader's judgement while watching the chart, so they aren't coded.
